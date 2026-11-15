@@ -48,3 +48,6 @@ dmypy.json
 
 # ── Alembic migration files are intentionally tracked ─────────────────────────
 # Do NOT add alembic/versions/ here
+
+# ── Node ───────────────────────────────────────────────────────────────────
+node_modules/
