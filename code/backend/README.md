@@ -60,4 +60,4 @@ Uses SQLite in-memory — no PostgreSQL needed for tests.
 ## API Prefix
 
 All endpoints: `/api/...`  
-See `docs/API_CONTRACT.md` for the full endpoint list.
+Open [the local API reference](http://127.0.0.1:8000/docs) for the endpoint list and request schemas.

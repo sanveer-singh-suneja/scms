@@ -41,7 +41,7 @@ class BookingReadFull(BaseModel):
     slot: Optional[BookingSlotInfo]
     equipment: Optional[BookingEquipmentInfo]
     status: BookingStatus
-    priority_score: Optional[Decimal]
+    priority_score: Optional[float]
     queue_position: Optional[int]
     created_at: datetime
     allocated_at: Optional[datetime]

@@ -1,0 +1,40 @@
+@startuml
+' Source: app/routers/bookings.py, services/{booking,fairness_engine}.py and jobs/scheduler.py
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor #375D67
+skinparam TitleFontColor #153F49
+skinparam TitleFontSize 19
+skinparam defaultTextAlignment center
+title Requesting equipment and finding the allocation result\n
+actor Student as S
+participant "Flutter\nBookingRemoteSource" as F
+participant "FastAPI\nbookings router" as R
+participant "Booking service" as B
+database "SCMS database" as D
+participant "Scheduler" as J
+participant "Fairness engine" as E
+S -> F : Select open slot
+F -> R : POST /api/bookings {slot_id} + student token
+R -> B : create_booking(session, student, slot_id)
+B -> D : Check student eligibility, slot and duplicate
+alt request accepted
+ B -> D : Commit REQUESTED booking\nand BOOKING_RECEIVED notification
+ B --> R : Booking
+ R --> F : 201 with equipment and slot
+else duplicate request
+ R <-- B : HTTPException
+ R --> F : 409 DUPLICATE_BOOKING
+end
+... booking cutoff passes ...
+J -> D : OPEN to PENDING_ALLOCATION
+J -> E : run_batch_allocation(session, slot_id)
+E -> D : Read requests and returned transactions
+E -> D : Commit scores, statuses, queue positions,\nnotifications and available count
+S -> F : Open booking details
+F -> R : GET /api/bookings/{id}
+R -> D : Load student's booking, slot and equipment
+R --> F : 200 CONFIRMED or WAITLISTED
+@enduml

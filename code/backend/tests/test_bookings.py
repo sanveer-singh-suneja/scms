@@ -82,3 +82,24 @@ def test_usage_cap_enforcement(
 def test_booking_requires_auth(client: TestClient, open_slot):
     res = client.post("/api/bookings", json={"slot_id": open_slot.id})
     assert res.status_code == 403  # HTTPBearer raises 403 for missing auth
+
+
+def test_admin_cancellation_promotes_waitlist(
+    client, session, admin_user, student_arjun, student_riya, open_slot, fairness_config
+):
+    arjun = create_booking(session, student_arjun, open_slot.id)
+    riya = create_booking(session, student_riya, open_slot.id)
+    admin = auth_headers(admin_user.id, "ADMIN")
+    student = auth_headers(student_riya.id, "STUDENT")
+    result = client.post(f"/api/admin/slots/{open_slot.id}/run-allocation", headers=admin)
+    assert result.json()["data"]["waitlisted_count"] == 1
+    detail = client.get(f"/api/bookings/{riya.id}", headers=student).json()["data"]
+    assert isinstance(detail["priority_score"], (float, int))
+    url = f"/api/admin/bookings/{riya.id}"
+    assert client.delete(url, headers=student).status_code == 403
+    assert client.delete(url, headers=admin).json()["data"]["status"] == "CANCELLED"
+    session.refresh(arjun)
+    session.refresh(open_slot)
+    assert arjun.status == BookingStatus.CONFIRMED
+    assert open_slot.available_count == 0
+    assert open_slot.status.value == "FULL"

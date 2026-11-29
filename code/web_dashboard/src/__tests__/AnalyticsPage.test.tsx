@@ -37,8 +37,8 @@ const mockBookings: BookingAnalytics = {
 };
 
 const mockEquipment: EquipmentAnalytics[] = [
-  { equipment_id: 1, name: 'Bat', category: 'Cricket', total_bookings: 50, total_issues: 40, utilization_rate: 0.8 },
-  { equipment_id: 2, name: 'Ball', category: 'Cricket', total_bookings: 80, total_issues: 70, utilization_rate: 0.9 },
+  { equipment_id: 1, name: 'Bat', category: 'Cricket', total_bookings: 50, total_issues: 40, utilization_rate: 80 },
+  { equipment_id: 2, name: 'Ball', category: 'Cricket', total_bookings: 80, total_issues: 70, utilization_rate: 87.5 },
 ];
 
 const mockPeakHours: PeakHour[] = [
@@ -49,7 +49,7 @@ const mockPeakHours: PeakHour[] = [
 const mockDamage: DamageStats = {
   total_returns: 100,
   damaged_returns: 5,
-  damage_rate: 0.05,
+  damage_rate: 5,
   recent_damage_reports: [
     { transaction_id: 1, equipment_id: 1, damage_report: 'Cracked grip', returned_at: '2024-09-10T10:00:00Z' },
   ],
@@ -140,6 +140,8 @@ describe('AnalyticsPage', () => {
     });
     expect(screen.getByText('Damaged Returns')).toBeInTheDocument();
     expect(screen.getByText('Damage Rate')).toBeInTheDocument();
+    expect(screen.getByText('5.0%')).toBeInTheDocument();
+    expect(screen.getByText('80%')).toBeInTheDocument();
   });
 
   it('shows error state when APIs fail', async () => {

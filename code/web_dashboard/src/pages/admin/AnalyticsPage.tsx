@@ -104,7 +104,7 @@ export function AnalyticsPage() {
     .slice()
     .sort((a, b) => b.utilization_rate - a.utilization_rate)
     .slice(0, 10)
-    .map((e) => ({ name: e.name, utilization: parseFloat((e.utilization_rate * 100).toFixed(1)) }));
+    .map((e) => ({ name: e.name, utilization: e.utilization_rate }));
 
   return (
     <div className="space-y-6">
@@ -216,11 +216,11 @@ export function AnalyticsPage() {
                         <div className="h-1.5 w-20 rounded-full bg-gray-200">
                           <div
                             className="h-1.5 rounded-full bg-primary-500"
-                            style={{ width: `${Math.min(e.utilization_rate * 100, 100)}%` }}
+                            style={{ width: `${Math.min(e.utilization_rate, 100)}%` }}
                           />
                         </div>
                         <span className="text-xs text-gray-500">
-                          {(e.utilization_rate * 100).toFixed(0)}%
+                          {e.utilization_rate.toFixed(0)}%
                         </span>
                       </div>
                     </TableCell>
@@ -252,8 +252,8 @@ export function AnalyticsPage() {
             />
             <StatCard
               label="Damage Rate"
-              value={`${(damage.data.damage_rate * 100).toFixed(1)}%`}
-              variant={damage.data.damage_rate > 0.1 ? 'danger' : 'default'}
+              value={`${damage.data.damage_rate.toFixed(1)}%`}
+              variant={damage.data.damage_rate > 10 ? 'danger' : 'default'}
             />
           </div>
 

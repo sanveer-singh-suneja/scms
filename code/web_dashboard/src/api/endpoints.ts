@@ -23,6 +23,7 @@ export const ENDPOINTS = {
   BOOKINGS: '/bookings',
   BOOKING_BY_ID: (id: number) => `/bookings/${id}`,
   ADMIN_BOOKINGS: '/admin/bookings',
+  ADMIN_BOOKING_BY_ID: (id: number) => `/admin/bookings/${id}`,
 
   // Transactions
   TRANSACTIONS: '/transactions',

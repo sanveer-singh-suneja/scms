@@ -1,0 +1,48 @@
+@startuml
+' Source: lib/features/auth and lib/core/storage/secure_storage.dart
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor #375D67
+skinparam TitleFontColor #153F49
+skinparam TitleFontSize 19
+skinparam defaultTextAlignment center
+title Flutter authentication classes\n
+class "AsyncNotifier<AuthUser?>" as Base <<Riverpod>>
+class AuthNotifier {
+  +build() : Future<AuthUser?>
+  +loginStudent(email, password)
+  +loginStaff(email, password)
+  +logout()
+}
+class AuthRepository {
+  +loginStudent(email, password) : Future<AuthUser>
+  +loginStaff(email, password) : Future<AuthUser>
+  +restoreSession() : Future<AuthUser?>
+}
+class AuthRemoteSource {
+  +studentLogin(req) : Future<StudentAuthResponse>
+  +staffLogin(req) : Future<StaffAuthResponse>
+  +getMe() : Future<AuthStudent>
+  +getMeStaff() : Future<AuthStaffUser>
+}
+class SecureTokenStorage {
+  +saveToken(token)
+  +readToken() : Future<String?>
+  +readRole() : Future<String?>
+  +clearAll()
+}
+class AuthUser {
+  +id : int
+  +name : String
+  +role : String
+}
+class Dio <<HTTP client>>
+AuthNotifier --|> Base
+AuthNotifier ..> AuthRepository : reads provider
+AuthRepository --> AuthRemoteSource : _remote
+AuthRepository --> SecureTokenStorage : _storage
+AuthRepository ..> AuthUser : constructs
+AuthRemoteSource --> Dio : _dio
+@enduml

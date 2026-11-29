@@ -123,7 +123,7 @@ def run_batch_allocation(session: Session, slot_id: int) -> dict:
     # Build a lookup map
     booking_map: dict[int, Booking] = {b.id: b for b in requests}
 
-    capacity = slot.capacity
+    capacity = slot.available_count
     confirmed_count = 0
     waitlisted_count = 0
 
@@ -169,7 +169,11 @@ def promote_waitlist(session: Session, slot_id: int) -> Booking | None:
         ).order_by(Booking.queue_position.asc())
     ).first()
 
+    slot = session.get(Slot, slot_id)
     if first_waitlisted is None:
+        if slot and slot.status == SlotStatus.FULL and slot.available_count > 0:
+            slot.status = SlotStatus.OPEN
+            session.add(slot)
         return None
 
     promoted_position = first_waitlisted.queue_position
@@ -191,9 +195,10 @@ def promote_waitlist(session: Session, slot_id: int) -> Booking | None:
         b.queue_position -= 1
         session.add(b)
 
-    slot = session.get(Slot, slot_id)
-    if slot and slot.status == SlotStatus.FULL:
-        slot.status = SlotStatus.OPEN
+    if slot:
+        slot.available_count = max(0, slot.available_count - 1)
+        if slot.status in (SlotStatus.OPEN, SlotStatus.FULL):
+            slot.status = SlotStatus.OPEN if slot.available_count else SlotStatus.FULL
         session.add(slot)
 
     return first_waitlisted

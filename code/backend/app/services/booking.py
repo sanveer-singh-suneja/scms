@@ -135,11 +135,11 @@ def create_booking(session: Session, student: Student, slot_id: int) -> Booking:
     return booking
 
 
-def cancel_booking(session: Session, booking_id: int, student_id: int) -> Booking:
+def cancel_booking(session: Session, booking_id: int, student_id: int | None) -> Booking:
     from fastapi import HTTPException, status
 
     booking = session.get(Booking, booking_id)
-    if booking is None or booking.student_id != student_id:
+    if booking is None or (student_id is not None and booking.student_id != student_id):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail={"code": "BOOKING_NOT_FOUND", "message": "Booking not found."},
@@ -153,6 +153,14 @@ def cancel_booking(session: Session, booking_id: int, student_id: int) -> Bookin
         )
 
     was_confirmed = booking.status == BookingStatus.CONFIRMED
+    if was_confirmed:
+        from app.models import Transaction
+
+        if session.exec(select(Transaction).where(Transaction.booking_id == booking.id)).first():
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail={"code": "BOOKING_CANNOT_CANCEL", "message": "Equipment has already been issued."},
+            )
     booking.status = BookingStatus.CANCELLED
     session.add(booking)
 

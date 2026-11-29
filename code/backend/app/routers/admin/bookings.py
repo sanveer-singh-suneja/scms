@@ -6,8 +6,15 @@ from app.models import Booking
 from app.models.enums import BookingStatus
 from app.schemas.booking import BookingRead
 from app.schemas.common import StandardResponse
+from app.services.booking import cancel_booking
 
 router = APIRouter(prefix="/admin/bookings", tags=["admin-bookings"])
+
+
+@router.delete("/{booking_id}")
+def cancel_admin_booking(booking_id: int, admin: AdminUser, session: SessionDep):
+    booking = cancel_booking(session, booking_id, student_id=None)
+    return StandardResponse.ok(BookingRead.model_validate(booking))
 
 
 @router.get("")

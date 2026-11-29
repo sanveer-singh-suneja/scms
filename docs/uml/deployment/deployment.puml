@@ -1,0 +1,40 @@
+@startuml
+' Source: vite.config.ts, app/main.py, core/{config,database}.py and local demo guide
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor #375D67
+skinparam TitleFontColor #153F49
+skinparam TitleFontSize 19
+skinparam defaultTextAlignment center
+title Local demo and public project site\n
+node "Demo laptop" {
+  node "Browser" {
+    artifact "React admin dashboard" as React
+    artifact "Flutter web client\n(student or staff)" as Mobile
+  }
+  node "Vite dev server\nlocalhost:5173" as Vite
+  node "Flutter web server\nlocalhost:5174" as Web
+  node "Uvicorn process\n127.0.0.1:8000" {
+    component "FastAPI" as API
+    component "APScheduler" as Jobs
+  }
+  database "SQLite demo file" as DB
+}
+cloud "GitHub Pages" {
+  artifact "Team project website" as Pages
+}
+actor Visitor
+React --> Vite : same-origin /api
+Vite --> API : HTTP proxy
+Web ..> Mobile : serves client
+Mobile --> API : HTTP /api + CORS
+API --> DB : SQLModel
+Jobs --> DB : SQLModel
+Visitor --> Pages : HTTPS
+note bottom of DB
+  DATABASE_URL can select PostgreSQL
+  for the standard backend configuration.
+end note
+@enduml

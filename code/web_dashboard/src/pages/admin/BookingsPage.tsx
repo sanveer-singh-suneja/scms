@@ -52,7 +52,7 @@ export function BookingsPage() {
   const cancelMutation = useMutation({
     mutationFn: (id: number) =>
       apiClient.delete<ApiResponse<{ id: number; status: BookingStatus }>>(
-        ENDPOINTS.BOOKING_BY_ID(id)
+        ENDPOINTS.ADMIN_BOOKING_BY_ID(id)
       ).then((r) => r.data),
     onSuccess: () => {
       toast('success', 'Booking cancelled');
