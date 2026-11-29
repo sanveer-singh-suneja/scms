@@ -1,0 +1,94 @@
+\documentclass[10pt,a4paper,landscape]{article}
+\usepackage[margin=13mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\pagestyle{empty}
+\renewcommand{\familydefault}{\sfdefault}
+\definecolor{ink}{HTML}{142739}
+\definecolor{muted}{HTML}{415B70}
+\definecolor{teal}{HTML}{076B65}
+\definecolor{blue}{HTML}{224E81}
+\definecolor{slate}{HTML}{536477}
+\newcommand{\instance}[2]{\underline{\textbf{#1}}\\[-1pt]\small #2}
+\begin{document}
+\color{ink}
+{\small\bfseries TIET / UCS503 SOFTWARE ENGINEERING \hfill SCMS / UML COMMUNICATION DIAGRAM}
+\par\vspace{3mm}
+{\fontsize{24}{28}\selectfont\bfseries Running an equipment slot allocation}
+\par\vspace{1mm}
+{\normalsize An administrator runs the batch from the Slots page after students have submitted equipment requests.}
+\par\vspace{4mm}
+\begin{center}
+\begin{tikzpicture}[
+  x=1cm,y=1cm,
+  box/.style={rounded corners=2pt,draw=blue,fill=blue!7,line width=.8pt,align=center,
+     minimum width=5.55cm,minimum height=1.30cm,inner sep=3pt},
+  backend/.style={box,draw=teal,fill=teal!8},
+  data/.style={box,draw=slate,fill=slate!8},
+  link/.style={draw=slate!75,line width=.75pt},
+  msg/.style={draw=ink,line width=.75pt,-{Stealth[length=4pt]}},
+  reply/.style={msg,dashed},
+  note/.style={text=ink,font=\small,align=center,inner sep=0pt},
+  lnote/.style={note,anchor=west,align=left}
+]
+\node[box] (admin) at (3.1,12.8) {\textit{actor}\\\textbf{Administrator}};
+\node[box] (ui) at (12.9,12.8) {\instance{page : SlotsPage}{React admin dashboard}};
+\node[backend] (route) at (12.9,8.95) {\instance{slots : Admin slots router}{FastAPI \texttt{run\_allocation}}};
+\node[backend] (auth) at (3.1,8.95) {\instance{guard : AdminUser}{FastAPI authentication dependency}};
+\node[data] (db) at (3.1,3.5) {\instance{session : SQLModel Session}{PostgreSQL or demo SQLite}};
+\node[backend] (engine) at (12.9,3.5) {\instance{allocator : fairness\_engine}{Batch ranking and allocation}};
+\node[backend] (notify) at (22.3,3.5) {\instance{notifier : notification}{Creates in-app notification rows}};
+
+\draw[link] (admin.east)--(ui.west);
+\draw[msg] (6.06,13.13)--(9.92,13.13);
+\node[note] at (8.0,13.40) {\textbf{1} Select Run Allocation};
+\draw[reply] (9.92,12.48)--(6.06,12.48);
+\node[note] at (8.0,12.19) {\textbf{1.2} Show allocation totals};
+
+\draw[link] (ui.south)--(route.north);
+\draw[msg] (12.55,11.93)--(12.55,9.82);
+\node[note,anchor=east,align=right] at (12.29,11.03) {\textbf{1.1} POST /api/admin/slots/\\\{slot\_id\}/run-allocation + bearer JWT};
+\draw[reply] (13.25,9.82)--(13.25,11.93);
+\node[lnote] at (13.52,11.03) {\textbf{1.1.5} 200 with confirmed and\\waitlisted counts and slot status};
+
+\draw[link] (route.west)--(auth.east);
+\draw[msg] (9.92,9.28)--(6.06,9.28);
+\node[note] at (8.0,9.63) {\textbf{1.1.1} Resolve admin access};
+\node[note] at (8.0,8.53) {Decode JWT and check role};
+
+\draw[link] (auth.south)--(db.north);
+\draw[msg] (3.43,8.08)--(3.43,4.37);
+\node[lnote] at (3.70,7.08) {\textbf{1.1.1.1} Load account\\and check role and status};
+
+\draw[link] (10.69,8.29)--(10.69,6.36)--(5.3,6.36)--(5.3,4.16);
+\draw[msg] (10.37,8.18)--(10.37,6.64)--(5.07,6.64)--(5.07,4.36);
+\node[lnote] at (5.60,5.85) {\textbf{1.1.2} Load slot. If OPEN, set\\PENDING\_ALLOCATION and commit.};
+\node[lnote] at (5.60,5.07) {\textbf{1.1.4} Refresh slot after batch};
+\draw[link] (route.south)--(engine.north);
+\draw[msg] (12.55,8.08)--(12.55,4.37);
+\node[lnote] at (13.23,5.24) {\textbf{1.1.3} run\_batch\_allocation(session, slot\_id)};
+
+\draw[link] (engine.west)--(db.east);
+\draw[msg] (9.92,3.84)--(6.05,3.84);
+\node[note] at (8.0,4.37) {\textbf{1.1.3.1} Read slot, policy,\\requests and return history};
+\draw[msg] (9.92,3.15)--(6.05,3.15);
+\node[note] at (8.0,2.69) {\textbf{1.1.3.4} Save bookings,\\update slot and commit};
+
+\draw[msg] (12.25,2.82) .. controls (12.25,1.58) and (13.55,1.58) .. (13.55,2.82);
+\node[note] at (12.9,1.34) {\textbf{1.1.3.2} Rank by score\\and assign by capacity};
+
+\draw[link] (engine.east)--(notify.west);
+\draw[msg] (15.86,3.84)--(19.34,3.84);
+\node[note] at (17.6,4.36) {\textbf{1.1.3.3} *[per request]\\create\_notification()};
+\draw[link] (notify.south)--(22.3,.32)--(3.1,.32)--(db.south);
+\draw[msg] (21.95,.60)--(3.45,.60)--(3.45,2.62);
+\node[note] at (19,1.44) {\textbf{1.1.3.3.1} Stage notification in session};
+\end{tikzpicture}
+\end{center}
+\vspace{-1mm}
+{\small\color{muted}\textbf{Scope.} Successful manual allocation with queued requests. A missing or ineligible
+slot ends the request before the batch. With no requests, the engine closes the slot and returns zero counts.
+Solid arrows indicate calls or actions. Dashed arrows indicate responses.}
+\end{document}
