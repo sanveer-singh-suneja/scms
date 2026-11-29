@@ -1,2 +1,3 @@
-docs/test_cases/test_cases.pdf binary
-docs/gantt/gantt_chart.pdf binary
+*.pdf binary
+*.pptx binary
+*.xlsx binary
