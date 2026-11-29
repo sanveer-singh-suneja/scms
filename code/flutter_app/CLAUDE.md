@@ -53,11 +53,11 @@ Staff:
 
 ## Rules
 
-- Follow /docs/REQUIREMENTS.md
-- Follow /docs/API_CONTRACT.md
-- Follow /docs/USER_ROLES.md
-- Follow /docs/WORKFLOWS.md
-- Follow /docs/FAIRNESS_ALGORITHM.md
+- Follow ../../docs/REQUIREMENTS.md
+- Follow ../../docs/API_CONTRACT.md
+- Follow ../../docs/USER_ROLES.md
+- Follow ../../docs/WORKFLOWS.md
+- Follow ../../docs/FAIRNESS_ALGORITHM.md
 - Do not invent API endpoints.
 - Do not implement fairness allocation locally.
 - Backend is the source of truth.
