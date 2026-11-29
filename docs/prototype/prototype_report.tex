@@ -1,0 +1,78 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{182B36}
+\definecolor{accent}{HTML}{11665C}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent]{hyperref}
+\urlstyle{same}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\newcommand{\repo}[2]{\href{https://github.com/sanveer-singh-suneja/scms/blob/aa34a18/#1}{#2}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\reporttitle}[2]{%
+  {\color{accent}\large UCS503 Software Engineering \quad / \quad TIET\par}
+  \vspace{8mm}
+  {\sffamily\bfseries\Huge #1\par}
+  \vspace{2mm}
+  {\sffamily\Large Sports Complex Management System\par}
+  \vspace{4mm}
+  {\small Jaspreet Singh (1024240025), Sanveer Singh (1024240026),\\
+  Harshjot Singh (1024240028)\par}
+  {\small #2\par}
+  \vspace{3mm}
+  {\color{accent}\rule{\linewidth}{0.6pt}\par}
+  \vspace{1mm}
+}
+\hypersetup{pdftitle={SCMS Prototype Report},pdfauthor={SCMS Project Team}}
+\begin{document}
+\color{ink}
+\reporttitle{Prototype Report}{September 2026 prototype baseline}
+\section{Prototype objective}
+The prototype tests whether a student request for a scarce item can become a traceable equipment loan. The original proposal describes a counter workflow that relies on a paper register and physical ID cards. SCMS moves reservations and handovers into a shared record. The prototype focuses on one equipment slot, competition for its capacity, and recording the return.
+
+\section{Prototype architecture}
+Commit \href{https://github.com/sanveer-singh-suneja/scms/commit/2958c74}{\code{2958c74}} introduced the FastAPI service, Flutter client, and React dashboard together on 13 September. FastAPI exposes a shared REST API and uses SQLModel models with Alembic migrations and PostgreSQL configuration. Flutter provides role-specific student and staff flows. The React dashboard gives administrators access to inventory, slots, bookings, and transactions.
+
+The data model links the student and the equipment slot to a booking. If staff issue equipment against a confirmed booking, a separate transaction records the item, due time, return time, and condition. Keeping the booking and transaction separate lets students see allocation status while staff and administrators track custody. See the \repo{docs/uml/er/er.svg}{relational schema} and \repo{docs/uml/component/component.svg}{component diagram}.
+
+\section{Workflow under review}
+\begin{enumerate}
+  \item A student browses equipment, chooses a slot, and submits a request. While the batch is open, the request is \code{REQUESTED}.
+  \item The allocation service ranks eligible requests using recent usage and the time since the student's last completed session. Lower scores rank first. Earlier requests win ties. Requests beyond capacity are waitlisted.
+  \item Staff validate the student and item, then issue the item against a confirmed booking. Returning an item in good condition closes the transaction, completes the booking, and makes the item available.
+\end{enumerate}
+
+\newpage
+\section{Prototype demonstration}
+Use the September report and presentation to review the scope presented at the prototype milestone. The following walkthrough uses the November seed and verification record to make that workflow reproducible from the current checkout.
+
+\begin{description}
+  \item[Request.] Submit bookings for Arjun and Riya for the seeded one-place Cricket Bat \#1 slot. Both appear as \code{REQUESTED}.
+  \item[Allocate.] Run allocation from the admin Slots page. Riya, who has no recent returns, is confirmed. Arjun, who has four, is first on the waitlist.
+  \item[Issue and return.] Validate Riya and the matching bat. Issue it and record a good-condition return. Inspect the completed booking, returned transaction, and available item.
+\end{description}
+The \repo{README.md}{repository demo guide} provides the launch sequence and an API-based handover walkthrough. The \repo{docs/test_cases/test_cases.pdf}{November test record}, page 6, records the live rehearsal. It covers browser sign-in and routing, a Flutter request, API allocation, QR lookup, and API handover.
+
+\section{Prototype acceptance checks}
+\begin{itemize}
+  \item Reject a duplicate request for the same student and slot.
+  \item Allocate one place and show a queue position for the other student.
+  \item Reject issue against a pending booking or the wrong equipment item.
+  \item Require a damage report for a damaged return and record a successful good-condition return.
+\end{itemize}
+The September prototype established the client and API structure. The November rehearsal gives dated evidence for the above workflow and supplies the basis for the final report. Institutional deployment and field use fall outside the rehearsal.
+
+\section{Repository sources}
+\begin{itemize}
+  \item \repo{project-report-prototype-stage/prototype_report.tex}{September prototype report source} and
+        \repo{project-report-prototype-stage/prototype_ppt.pdf}{September prototype presentation}.
+  \item \repo{docs/uml/sequence/sequence.svg}{Request and allocation sequence} and
+        \repo{docs/uml/state/state.svg}{booking lifecycle}.
+  \item \repo{docs/gantt/gantt_chart.pdf}{Commit-backed project timeline} and
+        \repo{docs/test_cases/test_cases.pdf}{November test cases}.
+\end{itemize}
+\end{document}

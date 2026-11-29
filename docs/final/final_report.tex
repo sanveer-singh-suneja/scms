@@ -1,0 +1,103 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{182B36}
+\definecolor{accent}{HTML}{11665C}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent]{hyperref}
+\urlstyle{same}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\newcommand{\repo}[2]{\href{https://github.com/sanveer-singh-suneja/scms/blob/aa34a18/#1}{#2}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\reporttitle}[2]{%
+  {\color{accent}\large UCS503 Software Engineering \quad / \quad TIET\par}
+  \vspace{8mm}
+  {\sffamily\bfseries\Huge #1\par}
+  \vspace{2mm}
+  {\sffamily\Large Sports Complex Management System\par}
+  \vspace{4mm}
+  {\small Jaspreet Singh (1024240025), Sanveer Singh (1024240026),\\
+  Harshjot Singh (1024240028)\par}
+  {\small #2\par}
+  \vspace{3mm}
+  {\color{accent}\rule{\linewidth}{0.6pt}\par}
+  \vspace{1mm}
+}
+\hypersetup{pdftitle={SCMS Final Project Report},pdfauthor={SCMS Project Team}}
+\begin{document}
+\color{ink}
+\reporttitle{Final Project Report}{29 November 2026 \quad / \quad Implementation baseline \code{aa34a18}}
+\section{Introduction}
+The Sports Complex Management System (SCMS) connects student equipment requests, fair allocation, staff handover, and administrator oversight. This report documents the workflow and its verification in a seeded local rehearsal.
+
+\section{Background and problem}
+The course proposal describes a sports counter that relies on student ID deposits and a paper loan register. Staff need current inventory and loan records. Students need visibility into booking outcomes. Scarce equipment requires a repeatable allocation rule and a visible waitlist.
+
+\section{Delivered solution}
+Flutter serves students and sports staff. Vite proxies local \code{/api} requests from the React and TypeScript dashboard. FastAPI checks JWT roles and handles booking, allocation, and handover. SQLModel persists the data and Alembic manages migrations. The standard backend uses PostgreSQL. The rehearsal uses seeded SQLite. The separate GitHub Pages site publishes project information.
+
+\begin{description}
+  \item[Student.] Browse equipment and slots, submit a request, track its status or queue position, and show the student QR for pickup. The client also shows notifications and transaction history.
+  \item[Sports staff.] Validate student and equipment identifiers, issue the matching available item for a confirmed booking, record return condition, and consult the live transaction queue and inventory.
+  \item[Administrator.] Manage inventory, slots, staff, and fairness settings. Review bookings, transactions, defaulters, and analytics. The dashboard can initiate a demo allocation and provides an administrative cancellation path for confirmed reservations.
+\end{description}
+
+\newpage
+\section{Booking, allocation, and custody}
+\subsection{Eligibility and allocation}
+The booking service rejects duplicate requests for a student and slot. It checks for suspension and active defaulter records, and counts issues on the current date against the daily cap. The default cap is two.
+
+At cutoff, the scheduler moves an eligible open slot to pending allocation and runs the batch. Let $s$ be the student's count of completed return transactions in the previous seven days, $M$ the highest count among the slot's pending requests, and $d$ the days since the student's last return. The implementation computes
+\[
+  \text{score} = \frac{s}{\max(M,1)} + \max\bigl(0,(T-d)W\bigr).
+\]
+The default recency threshold $T$ is two days and the weight $W$ is 0.50. A student without a previous return receives zero recency penalty. The service sorts scores in ascending order and uses the request timestamp for ties. It confirms requests up to available capacity and assigns queue positions to the rest. Confirmed cancellations and no-shows can promote the head of the waitlist. See the \repo{code/backend/app/services/fairness_engine.py}{allocation implementation} and \repo{code/backend/app/services/booking.py}{booking service}.
+
+\subsection{Issue, return, and follow-up}
+The staff flow checks the QR identity and matches the equipment to the confirmed booking. Issue creates a loan transaction and marks the item \code{ISSUED}. A good return sets the transaction to \code{RETURNED}, completes the booking, and restores equipment availability. A damaged return requires a damage report and records a \code{RETURNED_DAMAGED} transaction. Background jobs handle slot cutoffs, no-show detection, return reminders, and overdue monitoring. See the \repo{code/backend/app/services/transaction.py}{transaction service} and \repo{code/backend/app/jobs/scheduler.py}{scheduler}.
+
+\section{Results and scope of verification}
+The 29 November test record reports \textbf{27 backend}, \textbf{69 dashboard}, and \textbf{28 Flutter} test passes. Backend tests use isolated SQLite and cover authentication, booking, allocation, and transactions. Dashboard tests exercise components against mocked API data. Flutter tests cover client models and response handling. The Flutter total includes one placeholder test.
+
+The local rehearsal separately verified browser sign-in and role routing, Flutter booking submission, allocation through the running API, and API-based QR lookup and handover. With one place for Cricket Bat \#1, Riya had no recent returns and was confirmed. Arjun had four and was first on the waitlist. Staff API calls issued the bat and recorded its good-condition return. The transaction became \code{RETURNED}, the booking became \code{COMPLETED}, and all five seeded bats were available again.
+
+The evidence covers this seeded local workflow. Campus deployment, live student usage, and a physical camera scan are outside the recorded rehearsal.
+
+\newpage
+\section{UML Diagrams, Gantt Chart, and Test Cases}
+The links below open the original repository files at the implementation baseline. Each diagram includes the existing SVG and PlantUML source. The Gantt chart and test record link to the original PDFs.
+
+\subsection{Eight design diagrams}
+\begin{enumerate}
+  \item \repo{docs/uml/use_case/use_case.svg}{\textbf{Use case}}. Student, sports staff, and administrator responsibilities.
+       \repo{docs/uml/use_case/use_case.puml}{PlantUML source}.
+  \item \repo{docs/uml/activity/activity.svg}{\textbf{Activity}}. How one batch scores requests and allocates capacity.
+       \repo{docs/uml/activity/activity.puml}{PlantUML source}.
+  \item \repo{docs/uml/class/class.svg}{\textbf{Class}}. Flutter authentication classes and their dependencies.
+       \repo{docs/uml/class/class.puml}{PlantUML source}.
+  \item \repo{docs/uml/component/component.svg}{\textbf{Component}}. Client, API, service, and persistence boundaries.
+       \repo{docs/uml/component/component.puml}{PlantUML source}.
+  \item \repo{docs/uml/deployment/deployment.svg}{\textbf{Deployment}}. Local rehearsal processes and public project site.
+       \repo{docs/uml/deployment/deployment.puml}{PlantUML source}.
+  \item \repo{docs/uml/er/er.svg}{\textbf{Entity relationship}}. The SCMS relational schema and entity links.
+       \repo{docs/uml/er/er.puml}{PlantUML source}.
+  \item \repo{docs/uml/sequence/sequence.svg}{\textbf{Sequence}}. Request submission and later retrieval of the allocation outcome.
+       \repo{docs/uml/sequence/sequence.puml}{PlantUML source}.
+  \item \repo{docs/uml/state/state.svg}{\textbf{State}}. Booking status transitions from request to closure.
+       \repo{docs/uml/state/state.puml}{PlantUML source}.
+\end{enumerate}
+
+\subsection{Gantt chart}
+\repo{docs/gantt/gantt_chart.pdf}{\textbf{Original Gantt chart}}. Covers 16 August to 15 November 2026 through \code{d623df9}. It ties milestones to commit dates for the proposal, use cases and flows, client and API landing, prototype, and diagram maintenance. The 29 November demo preparation is recorded in \href{https://github.com/sanveer-singh-suneja/scms/commit/aa34a18}{\code{aa34a18}}.
+
+\subsection{Test cases}
+\repo{docs/test_cases/test_cases.pdf}{\textbf{Original test cases and run results}}. Pages 1--3 cover API and service tests. Pages 4--5 cover the dashboard and Flutter client. Page 6 records the live demo rehearsal.
+
+\section{Team and handover}
+Jaspreet Singh coordinated and integrated the project. Sanveer Singh implemented the main application baseline and team site. Harshjot Singh supported verification and documentation and committed the schedule. The \repo{code/team_webpage/index.html}{team roster} describes the roles. The \repo{README.md}{repository demo guide} contains startup, test, and rehearsal commands.
+\end{document}

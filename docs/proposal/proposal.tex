@@ -1,0 +1,78 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{182B36}
+\definecolor{accent}{HTML}{11665C}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent]{hyperref}
+\urlstyle{same}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\newcommand{\repo}[2]{\href{https://github.com/sanveer-singh-suneja/scms/blob/aa34a18/#1}{#2}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\reporttitle}[2]{%
+  {\color{accent}\large UCS503 Software Engineering \quad / \quad TIET\par}
+  \vspace{8mm}
+  {\sffamily\bfseries\Huge #1\par}
+  \vspace{2mm}
+  {\sffamily\Large Sports Complex Management System\par}
+  \vspace{4mm}
+  {\small Jaspreet Singh (1024240025), Sanveer Singh (1024240026),\\
+  Harshjot Singh (1024240028)\par}
+  {\small #2\par}
+  \vspace{3mm}
+  {\color{accent}\rule{\linewidth}{0.6pt}\par}
+  \vspace{1mm}
+}
+\hypersetup{pdftitle={SCMS Project Proposal},pdfauthor={SCMS Project Team}}
+\begin{document}
+\color{ink}
+\reporttitle{Project Proposal}{August 2026 proposal baseline}
+\section{Problem and scope}
+The original SCMS proposal describes a college sports counter that holds student ID cards and records equipment loans in a paper register. Staff need a searchable inventory and loan history. Students need to see which equipment they can request and where they stand when demand exceeds capacity. The project proposes an equipment reservation and lending system for the college sports complex.
+
+The initial delivery covers bookable equipment, student identification, staff handovers, and administrative oversight. The same booking and loan records will support due times, return condition, overdue tracking, and usage reporting.
+
+\section{Proposed workflows}
+\begin{description}
+  \item[Students.] Browse inventory and times, submit a reservation request, and view the allocation decision or waitlist position. Present a student QR identifier for pickup.
+  \item[Sports staff.] Validate the student and item, issue the item for the confirmed reservation, and record its return and condition. Consult a queue of current loans and overdue items.
+  \item[Administrators.] Manage staff, inventory, slots, and allocation settings. Review bookings, transactions, defaulter records, and usage summaries.
+\end{description}
+
+\section{Allocation policy}
+Collect requests per slot and rank the batch using recent completed sessions and time since the last completed session. Higher recent use increases the score. Confirm the lowest scores up to capacity, use request time to break ties, and keep the remaining requests in a ranked waitlist. Check a daily usage limit separately when a student submits a request.
+
+\newpage
+\section{Technical design}
+Use a role-checked FastAPI service, SQLModel with PostgreSQL, and Alembic migrations. Flutter serves students and sports staff, and React serves administrators. Equipment, slots, bookings, and transactions record availability, allocation, and custody. The \repo{project-proposal/project_proposal.tex}{original August proposal} records earlier client and deployment options.
+
+\section{Team responsibilities}
+\begin{description}
+  \item[Jaspreet Singh.] Coordinate the project, agree the booking and handover workflows, and lead integration and submission.
+  \item[Sanveer Singh.] Implement and connect the FastAPI service, Flutter app, React dashboard, and team site.
+  \item[Harshjot Singh.] Support testing, documentation, workflow verification, and demo preparation.
+\end{description}
+The \repo{code/team_webpage/index.html}{project team roster} records these responsibilities.
+
+\section{Delivery milestones}
+\begin{description}
+  \item[August.] Establish the proposal and roles, then map use cases and data flows.
+  \item[September.] Extend the flow and relational design. Integrate the three application components, prepare the prototype presentation, and record the schedule.
+  \item[November.] Consolidate design evidence and dependencies, then rehearse the local demo and collect verification evidence.
+\end{description}
+The \repo{docs/gantt/gantt_chart.pdf}{commit-backed Gantt chart} records proposal work during 16--26 August, the application landing on 13 September, and diagram and dependency updates on 15 November. The \repo{README.md}{demo guide} and \repo{docs/test_cases/test_cases.pdf}{test record} document the 29 November milestone.
+
+\section{Acceptance plan}
+\begin{enumerate}
+  \item Submit two requests for one item and show a confirmed reservation and a visible waitlist position.
+  \item Confirm that a student with fewer recent sessions can outrank a higher-usage student. Verify timestamp tie-breaking and the separate daily cap.
+  \item Validate the student and item, issue equipment for the confirmed booking, and return it with a recorded condition. Confirm that a good return restores availability.
+  \item Run backend, dashboard, and Flutter tests and rehearse the workflow with seeded data. Review booking and transaction records from the admin dashboard.
+\end{enumerate}
+
+The course demonstration uses seeded accounts and a local API. Campus rollout would require institutional accounts, production HTTPS and database configuration, and an operational review.
+\end{document}
